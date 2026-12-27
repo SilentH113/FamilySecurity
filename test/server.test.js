@@ -31,8 +31,6 @@ const loc = (lat, tst, extra) => ({ _type: 'location', lat, lon: 35, tst, ...ext
 
 test('four phones see each other', async () => {
   for (let i = 0; i < 4; i++) assert.equal((await pub(i, loc(32 + i, t0 - 100, { batt: 80 }))).status, 200);
-  const friends = await (await pub(0, loc(32, t0 - 90))).json();
-  assert.deepEqual(friends.filter((x) => x._type === 'location').map((x) => x.tid), ['BE', 'CA', 'DA']);
   assert.equal((await get('/api/family')).members.filter((m) => m.last).length, 4);
 });
 
@@ -52,7 +50,7 @@ test('a fast phone clock cannot freeze the pin', async () => {
 test('strangers and mismatched keys are refused', async () => {
   assert.equal((await pub(0, loc(1, t0), 'wrong')).status, 401);
   assert.equal((await pub(0, loc(1, t0), members[1].key)).status, 401);
-  for (const p of ['family', 'trail?member=p1', 'setup', 'setup.otrc']) assert.equal((await fetch(`${base}/api/${p}`)).status, 401);
+  for (const p of ['family', 'trail?member=p1', 'setup']) assert.equal((await fetch(`${base}/api/${p}`)).status, 401);
   assert.ok(!JSON.stringify(await get('/api/family')).includes('test-key'));
 });
 
@@ -62,13 +60,17 @@ test('empty and bad messages do not break anything', async () => {
   assert.equal((await get('/api/family')).members[0].last.lat, 32);
 });
 
-test('setup link holds only this phone\'s settings', async () => {
-  const { trip } = await get('/api/setup', 3);
-  const cfg = JSON.parse(atob(decodeURIComponent(trip.split('inline=')[1])));
-  assert.equal(cfg.username, 'p4');
-  assert.equal(cfg.password, 'test-key-4');
-  assert.equal(cfg.mode, 3);
-  assert.equal(cfg.url, `${base}/pub`);
+test('the app can send a backlog, and one bad point does not lose the rest', async () => {
+  const res = await pub(3, [loc(41, t0 - 30), loc(999, t0 - 20), loc(42, t0 - 5)]);
+  assert.equal(res.status, 200);
+  assert.deepEqual((await get('/api/trail?member=p4')).map((p) => p.lat), [35, 41, 42]);
+});
+
+test('connect link holds only this phone, and new and old links both sign in', async () => {
+  assert.equal((await get('/api/setup', 3)).app, 'familymap://connect?code=p4.test-key-4');
+  for (const key of ['test-key-4', 'p4.test-key-4']) {
+    assert.equal((await fetch(base + '/api/login', { method: 'POST', body: JSON.stringify({ key }) })).status, 200);
+  }
 });
 
 test('positions survive a restart', async () => {

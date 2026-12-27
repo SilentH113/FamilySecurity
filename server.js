@@ -31,6 +31,7 @@ const files = new Map([
   ['/app.css', ['app.css', 'text/css; charset=utf-8']],
   ['/vendor/leaflet.js', ['vendor/leaflet.js', 'text/javascript; charset=utf-8']],
   ['/vendor/leaflet.css', ['vendor/leaflet.css', 'text/css; charset=utf-8']],
+  ['/family-map.apk', ['family-map.apk', 'application/vnd.android.package-archive']],
 ].map(([url, [file, type]]) => [url, { type, body: readFileSync(join(import.meta.dirname, 'public', file)) }]));
 
 function send(res, status, body, headers = {}) {
@@ -55,7 +56,7 @@ async function readJson(req) {
     chunks.push(c);
   }
   const text = Buffer.concat(chunks).toString('utf8');
-  if (!text.trim()) return null; // OwnTracks sends empty bodies when a friend is removed
+  if (!text.trim()) return null;
   try { return JSON.parse(text); } catch { throw Object.assign(new Error('Invalid JSON'), { status: 400 }); }
 }
 
@@ -89,30 +90,6 @@ function origin(req) {
   return `${proto}://${req.headers.host}`;
 }
 
-function ownTracksConfig(member, base, trip) {
-  return {
-    _type: 'configuration', mode: 3, url: `${base}/pub`, auth: true,
-    username: member.id, password: member.key, deviceId: 'phone', tid: member.tid,
-    monitoring: trip ? 2 : 1, locatorInterval: 120, locatorDisplacement: 50,
-    moveModeLocatorInterval: 30, autostartOnBoot: true, cmd: false,
-  };
-}
-
-// What OwnTracks shows on its own map: everyone else's last position.
-function friendsFor(me) {
-  const out = [];
-  for (const m of members) {
-    out.push({ _type: 'card', tid: m.tid, name: m.name });
-    const p = m.id === me.id ? null : latest.get(m.id);
-    if (p) {
-      const loc = { _type: 'location', tid: m.tid, lat: p.lat, lon: p.lon, tst: p.tst };
-      for (const k of ['acc', 'batt', 'vel']) if (p[k] !== null) loc[k] = Math.round(p[k]);
-      out.push(loc);
-    }
-  }
-  return out;
-}
-
 async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const route = `${req.method} ${url.pathname}`;
@@ -127,14 +104,14 @@ async function handle(req, res) {
     const me = basicAuth(req);
     if (!me) return send(res, 401, { error: 'Unauthorized' });
     const body = await readJson(req);
-    // Unusable points still get a 200, so a phone's offline queue cannot get stuck on one.
-    if (body?._type === 'location') savePoint(me, body, 'app');
-    return send(res, 200, friendsFor(me));
+    // The app sends a list. Unusable points still get a 200, so a phone's offline queue cannot get stuck on one.
+    for (const p of Array.isArray(body) ? body : [body]) if (p?._type === 'location') savePoint(me, p, 'app');
+    return send(res, 200, { ok: true });
   }
 
   if (route === 'POST /api/login') {
     const key = (await readJson(req))?.key;
-    const me = typeof key === 'string' ? byKey(key) : undefined;
+    const me = typeof key === 'string' ? byKey(key.replace(/^p\d+\./, '')) : undefined;
     if (!me) return send(res, 401, { error: 'This link is not valid' });
     const secure = origin(req).startsWith('https:') ? '; Secure' : '';
     return send(res, 200, { ok: true }, {
@@ -161,17 +138,7 @@ async function handle(req, res) {
         ? send(res, 200, { ok: true }) : send(res, 400, { error: 'Invalid location' });
     }
     if (route === 'GET /api/setup') {
-      const link = (trip) => {
-        let json = JSON.stringify(ownTracksConfig(me, origin(req), trip));
-        while (Buffer.byteLength(json) % 3) json += ' '; // avoids "=" padding in the link
-        return `owntracks:///config?inline=${encodeURIComponent(Buffer.from(json).toString('base64'))}`;
-      };
-      return send(res, 200, { trip: link(true), saver: link(false) });
-    }
-    if (route === 'GET /api/setup.otrc') {
-      return send(res, 200, ownTracksConfig(me, origin(req), true), {
-        'Content-Disposition': 'attachment; filename="family.otrc"',
-      });
+      return send(res, 200, { app: `familymap://connect?code=${me.id}.${me.key}` });
     }
   }
   return send(res, 404, { error: 'Not found' });

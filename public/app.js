@@ -151,8 +151,7 @@ $('all').onclick = fitAll;
 $('setup').onclick = async () => {
   try {
     const links = await api('/api/setup');
-    $('trip').href = links.trip;
-    $('saver').href = links.saver;
+    $('connect').href = links.app;
     $('dialog').showModal();
   } catch { refresh(); }
 };
@@ -172,3 +171,6 @@ async function signIn() {
 signIn().then(refresh);
 window.addEventListener('hashchange', () => signIn().then(refresh));
 setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 15000);
+
+// Inside the Android app, the app itself shares the location.
+if (navigator.userAgent.includes('FamilyMapApp')) $('share').hidden = $('setup').hidden = true;

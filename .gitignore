@@ -2,3 +2,5 @@ node_modules/
 data/
 family.json
 .claude/
+android/out/
+android/signing/

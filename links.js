@@ -6,4 +6,4 @@ try { base = new URL(process.argv[2]).origin; } catch {
   process.exit(1);
 }
 console.log('Send each person ONLY their own link:\n');
-for (const m of loadMembers()) console.log(`${m.name}: ${base}/#k=${m.key}\n`);
+for (const m of loadMembers()) console.log(`${m.name}: ${base}/#k=${m.id}.${m.key}\n`);

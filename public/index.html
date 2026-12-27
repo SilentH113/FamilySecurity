@@ -23,15 +23,12 @@
 <dialog id="dialog">
   <h2>Set up this phone</h2>
   <ol>
-    <li>Install <a href="https://play.google.com/store/apps/details?id=org.owntracks.android" target="_blank" rel="noopener">OwnTracks from Google Play</a>.</li>
-    <li>Open it once and set its location permission to <b>Allow all the time</b>, with precise location on.</li>
-    <li>Come back here and connect it:
-      <a class="button" id="trip">Connect: trip mode</a>
-      <a class="button plain" id="saver">Connect: battery saver</a></li>
-    <li>In the phone’s settings, set OwnTracks’ battery use to <b>Unrestricted</b>.</li>
-    <li>Do not swipe OwnTracks closed. After restarting the phone, open it once.</li>
+    <li><a class="button" href="/family-map.apk">Download the Family Map app</a></li>
+    <li>Open the downloaded file. If Android asks, allow your browser to install apps, then tap <b>Install</b>.</li>
+    <li>Come back to this page and connect it:
+      <a class="button" id="connect">Connect the app</a></li>
+    <li>In the app, follow the 3 steps at the top until it says <b>Sharing is on</b>.</li>
   </ol>
-  <p>Connect button does nothing? <a href="/api/setup.otrc">Download the settings file</a> and open it with OwnTracks.</p>
   <button id="close">Done</button>
 </dialog>
 <script src="/vendor/leaflet.js"></script>
