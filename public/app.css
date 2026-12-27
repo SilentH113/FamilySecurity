@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 16px/1.4 system-ui, sans-serif; color: #17202a; background: #fff; }
+#map { flex: 1; min-height: 0; z-index: 0; }
+#panel { padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #d5dae0; max-height: 50vh; overflow: auto; }
+#notice { margin: 0; color: #9a3412; }
+#notice:not(:empty) { padding: 4px 0 8px; }
+#people { list-style: none; margin: 0; padding: 0; }
+#people button { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 52px; padding: 6px 4px; border: 0; border-bottom: 1px solid #e8ebee; background: none; font: inherit; color: inherit; text-align: start; }
+.badge { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; border: 2px solid #fff; color: #fff; font-weight: 700; font-size: 13px; box-shadow: 0 1px 4px #0006; }
+.old { opacity: .55; }
+.who { flex: 1; min-width: 0; }
+.who small { display: block; color: #55606c; }
+.late small { color: #9a3412; }
+#actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; }
+#actions[hidden] { display: none; }
+#actions button, #close, .button { flex: 1 1 auto; min-height: 44px; padding: 10px 14px; border: 1px solid #1d4ed8; border-radius: 8px; background: #fff; color: #1d4ed8; font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+#share[aria-pressed=true], .button:not(.plain), #close { background: #1d4ed8; color: #fff; }
+.button { display: block; margin: 8px 0; }
+button:focus-visible, a:focus-visible { outline: 3px solid #f59e0b; outline-offset: 1px; }
+dialog { width: min(480px, calc(100vw - 24px)); border: 0; border-radius: 12px; padding: 20px; }
+dialog::backdrop { background: #0008; }
+dialog h2 { margin: 0 0 8px; font-size: 20px; }
+dialog ol { padding-inline-start: 22px; }
+dialog li { margin-bottom: 10px; }
+#close { width: 100%; }
+@media (min-width: 800px) {
+  body { flex-direction: row-reverse; }
+  #panel { width: 340px; max-height: none; border-top: 0; border-right: 1px solid #d5dae0; }
+}

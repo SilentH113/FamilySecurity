@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Family map</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="map"></div>
+<section id="panel">
+  <p id="notice" role="status"></p>
+  <ul id="people"></ul>
+  <div id="actions" hidden>
+    <button id="all">Show everyone</button>
+    <button id="share" aria-pressed="false">Share from this page</button>
+    <button id="setup">Set up this phone</button>
+  </div>
+</section>
+<dialog id="dialog">
+  <h2>Set up this phone</h2>
+  <ol>
+    <li>Install <a href="https://play.google.com/store/apps/details?id=org.owntracks.android" target="_blank" rel="noopener">OwnTracks from Google Play</a>.</li>
+    <li>Open it once and set its location permission to <b>Allow all the time</b>, with precise location on.</li>
+    <li>Come back here and connect it:
+      <a class="button" id="trip">Connect: trip mode</a>
+      <a class="button plain" id="saver">Connect: battery saver</a></li>
+    <li>In the phone’s settings, set OwnTracks’ battery use to <b>Unrestricted</b>.</li>
+    <li>Do not swipe OwnTracks closed. After restarting the phone, open it once.</li>
+  </ol>
+  <p>Connect button does nothing? <a href="/api/setup.otrc">Download the settings file</a> and open it with OwnTracks.</p>
+  <button id="close">Done</button>
+</dialog>
+<script src="/vendor/leaflet.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
